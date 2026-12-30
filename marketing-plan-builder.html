@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Plan Builder</title>
+<meta name="claude:search" content="A step-by-step marketing plan builder for students. They answer short questions in ten steps, see a one-page marketing plan fill in as they type, and download it as a PDF. Includes a sample plan and backup files. Navy side menu, worksheet style.">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#1F3A5F;--paper:light-dark(#F4F6F9,#0F1722);--card:light-dark(#fff,#17222F);--line:light-dark(#CBD5E1,#31425A);--ink:light-dark(#1C2430,#E6ECF3);--muted:light-dark(#4A5667,#A9B6C7);--soft:light-dark(#E4EBF4,#1D2C3F);--head:light-dark(#1F3A5F,#B9CBE2);--ok:light-dark(#2B5E3A,#9FD3AC);--warn:light-dark(#8A4B00,#F2BE72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:145px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Source Sans 3',Arial,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--navy);color:#fff;padding:24px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.rail strong{display:block;font-size:22px;line-height:1.15;padding:0 12px}
+.rail p{font-size:14px;color:#D3DDEA;padding:0 12px;margin:8px 0 14px}
+.rail b{display:block;font-size:13px;color:#B9CBE2;padding:0 12px;margin:14px 0 2px}
+.rail a{display:block;color:#fff;text-decoration:none;font-size:15px;padding:6px 12px;border-radius:7px}
+.rail a:hover{background:#ffffff1c}.rail a.done::after{content:' ✓';color:#A9DDB6;font-weight:800}
+main{padding:0 clamp(16px,4vw,48px) 60px;max-width:1120px}
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+button,.btn{font:600 15px 'Source Sans 3',Arial,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer;min-height:42px;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--head)}.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+:focus-visible{outline:3px solid #6C9BD2;outline-offset:2px}
+#note{flex-basis:100%;font-weight:600;color:var(--ok)}#note:empty{display:none}#note.bad{color:var(--warn)}
+#exbar{flex-basis:100%;background:var(--soft);border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-weight:600}
+[hidden]{display:none!important}
+h1{font-size:34px;line-height:1.1;margin:26px 0 8px;color:var(--head)}
+h2{font-size:25px;line-height:1.2;margin:40px 0 4px;color:var(--head)}
+.q{margin:0 0 6px;font-size:17px;max-width:70ch}
+.tip{background:var(--soft);border-radius:8px;padding:10px 14px;margin:8px 0 14px;max-width:80ch}
+fieldset{border:0;padding:0;margin:0}
+label,.lab{display:block;font-weight:600;font-size:15px;margin:0 0 3px}
+input,select,textarea{font:16px 'Source Sans 3',Arial,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:9px 10px;width:100%;min-height:44px}
+::placeholder{color:var(--muted);opacity:.85;font-style:italic}
+input:disabled,select:disabled{opacity:1;background:var(--soft)}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.row{display:grid;gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:8px}
+.x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);padding:8px}.x:hover{color:var(--ink)}
+.calc{background:var(--soft);border-radius:8px;padding:12px 16px;margin-top:10px;font-weight:600}
+#checks{list-style:none;padding:0;margin:10px 0 16px}#checks li{padding:3px 0 3px 26px;position:relative}
+#checks li::before{content:'✓';position:absolute;left:3px;font-weight:800;color:var(--ok)}#checks li.n::before{content:'!';left:7px;color:var(--warn)}
+.wrap{overflow:hidden;border:1px solid var(--line)}
+.pg{width:1056px;height:816px;background:#fff;color:#1C2430;font-family:Arial,Helvetica,sans-serif;padding:36px 48px;transform-origin:0 0;display:flex;flex-direction:column;color-scheme:light}
+.pg h3{margin:0;font-size:25px;color:#1F3A5F}.pm{display:flex;flex-wrap:wrap;gap:2px 34px;font-size:13px;margin:6px 0 10px}
+.gr{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:28px repeat(3,minmax(0,1fr)) 44px;border:1px solid #7F8FA3;border-width:1px 0 0 1px}
+.gr>div{border:1px solid #7F8FA3;border-width:0 1px 1px 0;overflow:hidden}
+.ch{background:#1F3A5F;color:#fff;font-size:14px;padding:5px 9px}.ch b{margin-right:8px}
+.bx{display:flex;flex-direction:column}.bx b{background:#DCE4EE;color:#1F3A5F;font-size:14px;padding:4px 9px;border-bottom:1px solid #7F8FA3}
+.bx ul{margin:0;padding:6px 8px 2px 23px;list-style:disc;flex:1;min-height:0;overflow:hidden;line-height:1.25;overflow-wrap:anywhere}.bx ul.one{list-style:none;padding-left:9px}.bx li{margin-bottom:3px}
+.bx.over{box-shadow:inset 0 0 0 3px #B45309}
+.bu{background:#F4F6F9;font-size:13px;padding:0 9px;display:flex;align-items:center;gap:6px}.bu b{color:#1F3A5F;flex:none}
+.mbg{position:fixed;inset:0;background:#0a1423a0;display:grid;place-items:center;z-index:9;padding:16px}.mdl{background:var(--card);border-radius:10px;padding:20px;max-width:420px}.mdl div{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.rail{position:static;height:auto;padding:16px 8px 10px}.rail nav{display:flex;overflow-x:auto}.rail a{flex:none}.rail b{display:none}.bar{position:static}html{scroll-padding-top:12px}}
+@media (max-width:640px){.g{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)!important}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="rail"><strong>Marketing Plan Builder</strong><p>Answer short questions and get a one-page marketing plan.</p><nav id="nav" aria-label="Steps"></nav></aside>
+<main>
+<div class="bar" role="toolbar" aria-label="Plan actions">
+<a class="btn pri" href="#plan">See my plan</a><button id="pdf" type="button">Download PDF</button><button id="save" type="button">Save backup</button><button id="open" type="button">Open backup</button><button id="ex" type="button">See example</button><button id="clr" type="button">Start over</button>
+<div id="exbar" hidden><span>You’re looking at a made-up example. Your own work is safe.</span><button id="back" type="button" class="pri">Back to my plan</button></div>
+<div id="note" role="status" aria-live="polite"></div></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<h1>Build your one-page marketing plan</h1>
+<p class="q">Work through the ten steps in order. Start with your customer, because every later choice depends on who you’re trying to reach. Use short phrases, not full sentences.</p>
+<p class="tip">Your work saves in this browser on this computer only. Nothing is sent to your instructor. Use <b>Save backup</b> to move to another computer, especially if you’re on a shared one, and <b>Download PDF</b> when you’re ready to turn it in.</p>
+<fieldset id="form"></fieldset>
+<section><h2 id="plan">Your plan</h2><p class="q">This page fills in as you type.</p><ul id="checks"></ul><div class="wrap" id="wrap"><div class="pg" id="pg"></div></div>
+<p style="display:flex;flex-wrap:wrap;gap:8px"><button class="pri" id="pdf2" type="button">Download PDF</button></p></section>
+</main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+{
+const KEY='marketing-plan-builder-v1',TOOL='marketing-plan-builder',$=i=>document.getElementById(i);
+const COLS=[['AUDIENCE','Who are we reaching?'],['STRATEGIES','What is our approach?'],['ACTIVITIES','What will we do?']];
+// f: single fields [key,label,placeholder]; r: repeating rows, w: column widths
+const S=[
+{k:'persona',t:'Target Persona',q:'Who is your ideal customer?',tip:'Describe one person, not everyone. If you try to reach everybody, your message won’t speak to anybody.',f:[['who','Name, age and work','Busy Brenda, 45, works full time'],['where','Where they live or spend time','Lives in a suburb within 10 miles'],['need','What they need or struggle with','Has two dogs; the older one hates car rides'],['want','What they want instead','Grooming done without losing a Saturday']]},
+{k:'journey',t:'Customer Journey',q:'How do they find you, decide, buy, and come back?',tip:'Think about your persona from step 1. What would that person actually do at each point?',f:[['finds','Finds you','Sees the van or a neighbor’s post'],['decides','Decides','Reads reviews, checks prices'],['buys','Buys','Books online in 2 minutes'],['returns','Comes back','Gets a reminder at 6 weeks']]},
+{k:'value',t:'Value Proposition',q:'What problem do you solve, and why choose you?',tip:'Fill in the blanks and the builder writes the statement for you. Focus on the result the customer gets.',f:[['who','For… (customer)','busy dog owners'],['need','who… (need)','can’t spare a weekend for grooming'],['offer','we offer… (product or service)','full-service grooming in your driveway'],['diff','so that… (result they get)','your dog stays calm and you keep your Saturday']]},
+{k:'goals',t:'Marketing Goals',q:'What 2–3 results do you want?',tip:'“Get more customers” is a wish. “Go from 20 to 60 repeat customers by June 30” is a goal, because you can tell whether you reached it.',add:'goal',max:3,w:'2fr 1fr 1fr 1.2fr',r:[['what','What will you count?','Repeat customers'],['from','Number now','20'],['to','Target','60'],['by','By when','June 30']]},
+{k:'strat',t:'Key Strategies',q:'What 2–3 approaches will help you reach your goals?',tip:'A strategy is your overall approach. The specific tasks come in step 8.',add:'strategy',max:4,w:'1fr',r:[['s','Strategy','Turn happy customers into referrals']]},
+{k:'price',t:'Pricing & Positioning',q:'What will you charge? How do you compare with 2 competitors?',tip:'Doing it yourself or doing nothing can be a competitor too.',f:[['price','Your price','$75 small dogs, $95 large dogs'],['pos','How you want to be seen','The mid-priced, convenient choice']],add:'competitor',max:3,w:'1fr 1fr 2fr',r:[['name','Competitor','Shop groomer'],['price','Their price','$60'],['diff','How they differ','You drive and wait']]},
+{k:'chan',t:'Marketing Channels',q:'Which 2–3 places will reach your persona best?',tip:'Go where your persona already spends time. Two channels done well beat six done poorly.',add:'channel',max:4,w:'1fr 1.4fr',r:[['c','Channel','Google Business Profile'],['why','Why it fits your persona','Checks reviews first']]},
+{k:'tact',t:'Tactics & Activities',q:'What will you do, who will do it, and by when?',tip:'Each task should use one of your channels and support one of your strategies.',add:'task',max:5,w:'2fr 1fr 1fr',r:[['what','Task','Post 2 before/after photos'],['who','Who','Owner'],['when','When or how often','Weekly from Jan. 4']]},
+{k:'meas',t:'Measures of Success',q:'How will you track each goal, and how often?',tip:'Your goals from step 4 appear here, so every goal gets a way to measure it.'},
+{k:'budget',t:'Marketing Budget',q:'What will it cost?',tip:'Include everything: ads, printing, signs, software, and discounts you give away. The builder does the math.',add:'expense',max:8,w:'2fr 1fr 1fr',r:[['item','Expense','Facebook ads'],['amt','Amount ($)','100'],['type','How often','']]}];
+const row=s=>Object.fromEntries(s.r.map(r=>[r[0],r[0]=='type'?'one':'']).concat(s.k=='goals'?[['how',''],['often','']]:[]));
+const blank=()=>{const d={biz:{name:'',by:'',cls:'',date:''},months:'6'};S.forEach(s=>{if(s.f)d[s.k]=Object.fromEntries(s.f.map(f=>[f[0],'']));if(s.r)d[s.k+'R']=[row(s),row(s)]});return d};
+const EX={biz:{name:'Driveway Dogs Mobile Grooming (made-up business)',by:'Sample',cls:'',date:'January 2027'},months:'6',
+persona:{who:'Busy Brenda, 45, works full time',where:'Lives in a suburb within 10 miles',need:'Has two dogs; the older one hates car rides',want:'Wants grooming done without losing a Saturday'},
+journey:{finds:'sees the van or a neighbor’s post',decides:'reads reviews, checks prices',buys:'books online in 2 minutes',returns:'gets a reminder at 6 weeks'},
+value:{who:'busy dog owners',need:'can’t spare a weekend for grooming',offer:'full-service grooming in your driveway',diff:'your dog stays calm and you keep your Saturday'},
+goalsR:[{what:'Repeat customers',from:'20',to:'60',by:'June 30',how:'booking app count',often:'Monthly'},{what:'Google reviews',from:'5',to:'25',by:'June 30',how:'Google Business Profile',often:'Weekly'},{what:'New customers who rebook',from:'30%',to:'50%',by:'June 30',how:'booking app report',often:'Monthly'}],
+stratR:[{s:'Be the best-known groomer in 5 target neighborhoods'},{s:'Turn happy customers into referrals'},{s:'Make rebooking automatic'}],
+price:{price:'$75 small dogs, $95 large dogs',pos:'The mid-priced, convenient choice'},priceR:[{name:'Shop groomer',price:'$60',diff:'you drive and wait'},{name:'Other mobile groomer',price:'$110',diff:'booked 4 weeks out'}],
+chanR:[{c:'Google Business Profile',why:'she checks reviews first'},{c:'Neighborhood Facebook groups and ads',why:'she asks neighbors'},{c:'Vet offices and dog parks',why:'she visits both'}],
+tactR:[{what:'Post 2 before/after photos',who:'Owner',when:'weekly from Jan. 4'},{what:'Visit 2 vet offices',who:'Owner',when:'monthly'},{what:'Text a review link',who:'Assistant',when:'after each visit'}],
+budgetR:[{item:'Van lettering',amt:'600',type:'one'},{item:'Facebook ads',amt:'90',type:'mo'},{item:'Door hangers',amt:'240',type:'one'},{item:'Referral credits',amt:'70',type:'mo'}]};
+// keep only known fields, as text, so an old or damaged backup still loads
+function clean(j){const d=blank(),str=v=>typeof v=='string'||typeof v=='number'?String(v).slice(0,400):'';if(!j||typeof j!='object')return d;
+ for(const k in d.biz)d.biz[k]=str(j.biz?.[k]);d.months=str(j.months)||'6';
+ S.forEach(s=>{if(s.f)s.f.forEach(f=>d[s.k][f[0]]=str(j[s.k]?.[f[0]]));if(s.r&&Array.isArray(j[s.k+'R'])&&j[s.k+'R'].length)d[s.k+'R']=j[s.k+'R'].slice(0,s.max).map(x=>{const o=row(s);for(const k in o)o[k]=str(x?.[k])||o[k];return o})});return d}
+let mine=blank(),ex=false,timer;
+try{const r=localStorage.getItem(KEY);if(r)mine=clean(JSON.parse(r))}catch(e){}
+const D=()=>ex?EX:mine;
+const has=v=>String(v??'').trim()!=='',T=v=>String(v??'').trim(),up=s=>s.charAt(0).toUpperCase()+s.slice(1),join=(a,s)=>a.map(T).filter(has).join(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>Math.max(0,parseFloat(String(v).replace(/[$,\s]/g,''))||0),usd=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:n%1?2:0,minimumFractionDigits:n%1?2:0});
+const months=d=>Math.min(60,Math.max(1,Math.round(num(d.months))||1));
+function budget(d){const m=months(d),l=d.budgetR.map(r=>({n:T(r.item)||'Unnamed expense',v:num(r.amt)*(r.type=='mo'?m:1)})).filter(x=>x.v>0),t=l.reduce((a,x)=>a+x.v,0),b=l.slice().sort((a,b)=>b.v-a.v)[0];return{m,t,b,per:t/m}}
+function lines(k,d){const pre=(a,b)=>has(b)?a+': '+T(b):'',c=x=>x.filter(has);
+ switch(k){
+ case'persona':return c(Object.values(d.persona).map(v=>up(T(v))));
+ case'journey':return c([pre('Finds',d.journey.finds),pre('Decides',d.journey.decides),pre('Buys',d.journey.buys),pre('Returns',d.journey.returns)]);
+ case'value':{const v=d.value,s=(has(v.who)?'For '+T(v.who)+(has(v.need)?' who '+T(v.need):'')+', ':'')+(has(v.offer)?'we offer '+T(v.offer):'')+(has(v.diff)?' so that '+T(v.diff):'');return s?[up(s.trim().replace(/[,.]$/,''))+'.']:[]}
+ case'goals':return c(d.goalsR.map(g=>has(g.what)?up(T(g.what))+(has(g.to)?': '+(has(g.from)?T(g.from)+' to ':'')+T(g.to):'')+(has(g.by)?' by '+T(g.by):''):''));
+ case'strat':return c(d.stratR.map(r=>T(r.s)));
+ case'price':return c([pre('Our price',d.price.price),...d.priceR.map(r=>has(r.name)?T(r.name)+(has(r.price)||has(r.diff)?': '+join([r.price,r.diff],', '):''):''),pre('Position',d.price.pos)]);
+ case'chan':return c(d.chanR.map(r=>has(r.c)?T(r.c)+(has(r.why)?' ('+T(r.why)+')':''):''));
+ case'tact':return c(d.tactR.map(r=>has(r.what)?(has(r.who)?T(r.who)+': ':'')+T(r.what)+(has(r.when)?', '+T(r.when):''):''));
+ case'meas':return c(d.goalsR.map(g=>has(g.what)&&(has(g.how)||has(g.often))?up(T(g.what))+': '+join([g.how,g.often.toLowerCase()],', '):''))}}
+const IN=(p,l,ph)=>{const id='f-'+p.replace(/\./g,'-'),v=p.split('.').reduce((o,k)=>o[k],D());return `<div><label for="${id}">${esc(l)}</label><input id="${id}" data-p="${p}" value="${esc(v)}" maxlength="160"${ph?` placeholder="e.g. ${esc(ph)}"`:''}></div>`};
+const SEL=(p,l,o)=>{const id='f-'+p.replace(/\./g,'-'),v=p.split('.').reduce((o,k)=>o[k],D());return `<div><label for="${id}">${esc(l)}</label><select id="${id}" data-p="${p}">${o.map(([a,b])=>`<option value="${a}"${a==v?' selected':''}>${b}</option>`).join('')}</select></div>`};
+function form(){const d=D();
+ $('form').innerHTML=`<h2 id="s-biz">About your plan</h2><div class="g">${IN('biz.name','Business name')}${IN('biz.by','Student name or team')}${IN('biz.cls','Class (optional)')}${IN('biz.date','Date')}</div>`+S.map((s,i)=>`<h2 id="s-${s.k}">${i+1}. ${esc(s.t)}</h2><p class="q">${esc(s.q)}</p><p class="tip">${esc(s.tip)}</p>`
+ +(s.f?`<div class="g" style="margin-bottom:12px">${s.f.map(f=>IN(s.k+'.'+f[0],f[1],f[2])).join('')}</div>`:'')
+ +(s.k=='budget'?`<div style="max-width:260px;margin-bottom:12px">${IN('months','How many months does the plan cover?')}</div>`:'')
+ +(s.r?d[s.k+'R'].map((r,n)=>`<div class="row" style="grid-template-columns:${s.w.split(' ').map(x=>`minmax(0,${x})`).join(' ')} 44px">${s.r.map(c=>c[0]=='type'?SEL(`${s.k}R.${n}.type`,c[1],[['one','One time'],['mo','Every month']]):IN(`${s.k}R.${n}.${c[0]}`,c[1],n?'':c[2])).join('')}<button type="button" class="x" data-rm="${s.k}.${n}" aria-label="Remove ${s.add} ${n+1}">×</button></div>`).join('')+(d[s.k+'R'].length<s.max?`<button type="button" data-add="${s.k}">+ Add ${s.add}</button>`:''):'')
+ +(s.k=='meas'?d.goalsR.map((g,n)=>`<div class="row" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1fr)"><div><span class="lab">Goal ${n+1}</span><span data-g="${n}"></span></div>${IN(`goalsR.${n}.how`,'Where will the number come from?',n?'':'Booking app count')}${SEL(`goalsR.${n}.often`,'How often will you check?',[['','Choose…'],['Weekly','Weekly'],['Monthly','Monthly'],['Quarterly','Quarterly']])}</div>`).join(''):'')
+ +(s.k=='budget'?'<div class="calc" id="bcalc" aria-live="polite"></div>':'')).join('');
+ $('form').disabled=ex;$('exbar').hidden=!ex;$('ex').hidden=ex;['save','open','clr'].forEach(i=>$(i).hidden=ex);refresh()}
+function refresh(){const d=D(),b=budget(d);
+ document.querySelectorAll('[data-g]').forEach(e=>{const g=d.goalsR[e.dataset.g];e.textContent=has(g.what)?lines('goals',{goalsR:[g]})[0]:'Not written yet (step 4)'});
+ $('bcalc').textContent=b.t?`Total: ${usd(b.t)} for ${b.m} month${b.m>1?'s':''}. Average per month: ${usd(Math.round(b.per*100)/100)}. Largest expense: ${b.b.n}, ${usd(b.b.v)}.`:'Add an expense and an amount to see your total.';
+ $('pg').innerHTML=page(d,b);const over=fit();
+ S.forEach(s=>$('n-'+s.k).classList.toggle('done',s.k=='budget'?b.t>0:lines(s.k,d).length>0));
+ const gs=d.goalsR.filter(g=>has(g.what)),empty=S.filter(s=>s.k=='budget'?!b.t:!lines(s.k,d).length).map(s=>s.t),ts=d.tactR.filter(r=>has(r.what));
+ const C=[[!empty.length,'Every section is filled in','Still to do: '+empty.join(', ')],
+ [gs.length&&gs.every(g=>/\d/.test(g.to)&&has(g.by)),'Every goal has a target number and a date','Give every goal a target number and a date'],
+ [gs.length&&gs.every(g=>has(g.how)&&has(g.often)),'Every goal has a way to measure it','Say how and how often you’ll measure each goal'],
+ [ts.length&&ts.every(r=>has(r.who)&&has(r.when)),'Every task has a person and a time','Give every task a person and a time'],
+ [d.priceR.filter(r=>has(r.name)).length>1,'At least 2 competitors compared','Compare yourself with at least 2 competitors'],
+ [!over.length,'Everything fits on one page','Too much text to fit: '+over.join(', ')+'. Shorten it.']];
+ $('checks').innerHTML=C.map(c=>`<li class="${c[0]?'y':'n'}">${esc(c[0]?c[1]:c[2])}</li>`).join('');return over}
+const meta=d=>[['Business',d.biz.name],['Student',d.biz.by],['Class',d.biz.cls],['Date',d.biz.date]].filter(x=>has(x[1]));
+const bud=(d,b)=>[['10. Marketing Budget:',b.t?`${usd(b.t)} for ${b.m} month${b.m>1?'s':''}`:''],['Largest expense:',b.b?`${b.b.n}, ${usd(b.b.v)}`:''],['Cost per month:',b.t?usd(Math.round(b.per*100)/100)+' average':'']];
+const ORDER=[0,3,6,1,4,7,2,5,8];
+function page(d,b){return `<h3>One-Page Marketing Plan</h3><div class="pm">${meta(d).map(m=>`<span><b>${m[0]}:</b> ${esc(m[1])}</span>`).join('')||'&nbsp;'}</div><div class="gr">${COLS.map(c=>`<div class="ch"><b>${c[0]}</b>${c[1]}</div>`).join('')}${ORDER.map(i=>{const l=lines(S[i].k,d);return `<div class="bx" data-t="${esc(S[i].t)}"><b>${i+1}. ${esc(S[i].t)}</b><ul class="${l.length<2?'one':''}">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`}).join('')}${bud(d,b).map(x=>`<div class="bu"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`}
+let fs=14;
+function fit(){const u=[...document.querySelectorAll('#pg .bx')],o=()=>u.filter(b=>{const l=b.lastElementChild;return l.scrollHeight>l.clientHeight+1});let bad;
+ for(fs=14.5;;fs-=.5){u.forEach(b=>b.lastElementChild.style.fontSize=fs+'px');bad=o();if(!bad.length||fs<=11.5)break}
+ u.forEach(b=>b.classList.toggle('over',bad.includes(b)));scale();return bad.map(b=>b.dataset.t)}
+function scale(){const s=Math.min(1,$('wrap').clientWidth/1056);$('pg').style.transform=`scale(${s})`;$('wrap').style.height=816*s+'px'}
+const ro=new ResizeObserver(scale);ro.observe($('wrap'));
+function store(){if(ex)return;clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(mine))}catch(e){say('This browser can’t save your work. Use Save backup.',1)}},300)}
+let sayT;function say(m,bad){$('note').textContent=m;$('note').className=bad?'bad':'';clearTimeout(sayT);sayT=setTimeout(()=>$('note').textContent='',7000)}
+function ask(m,ok){return new Promise(res=>{const b=document.createElement('div'),p=document.activeElement;b.className='mbg';b.innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-label="Please confirm"><p>${esc(m)}</p><div style="display:flex"><button type="button">Cancel</button><button type="button" class="pri">${esc(ok)}</button></div></div>`;document.body.append(b);const [c,y]=b.querySelectorAll('button'),end=v=>{b.remove();p?.focus();res(v)};c.onclick=()=>end(false);y.onclick=()=>end(true);b.onkeydown=e=>{if(e.key=='Escape')end(false);if(e.key=='Tab'){e.preventDefault();(document.activeElement==c?y:c).focus()}};c.focus()})}
+// file saving: Claude's download feature when hosted there, the ordinary browser download anywhere else
+let ns=null;const nsP=window.claude?.use?Promise.resolve(window.claude.use('downloads')).then(n=>ns=n).catch(()=>null):null;
+async function saveFile(blob,name){if(nsP&&!ns)await nsP;if(nsP){if(!ns)return say('Downloads aren’t available in this view.',1);try{await ns.save({filename:name,data:blob})}catch(e){if(e?.code!='declined')say('The download didn’t go through. Try again.',1)}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const fname=()=>T(D().biz.name).replace(/[^\p{L}\p{N} ._-]+/gu,'').trim().slice(0,60)||'My Business';
+// built-in PDF fonts cover Western European letters only
+const px=s=>String(s).normalize('NFC').replace(/[^\x20-\x7E\xA0-\xFF‘’“”–—•…€™]/g,c=>{const b=c.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return /^[\x20-\x7E]+$/.test(b)?b:'?'});
+function makePDF(){const d=D(),b=budget(d),doc=new jspdf.jsPDF({unit:'pt',format:'letter',orientation:'landscape'}),X=36,W=720,cw=240,navy=[31,58,95],ink=[28,36,48];
+ const txt=(s,x,y,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.z||10);doc.setTextColor(...(o.c||ink));doc.text(px(s),x,y)};
+ const wid=(s,z,bold)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(z);return doc.getTextWidth(px(s))};
+ doc.setProperties({title:'One-Page Marketing Plan'});doc.setDrawColor(127,143,163);doc.setLineWidth(.75);
+ txt('One-Page Marketing Plan',X,46,{b:1,z:19,c:navy});
+ let z=10;const ms=meta(d),mw=()=>ms.reduce((a,m)=>a+wid(m[0]+': ',z,1)+wid(m[1],z)+22,0);while(mw()>W+22&&z>5)z-=.25;let x=X;ms.forEach(m=>{txt(m[0]+': ',x,63,{b:1,z});x+=wid(m[0]+': ',z,1);txt(m[1],x,63,{z});x+=wid(m[1],z)+22});
+ const top=74,hh=21,bh=33,bot=585,rh=(bot-top-hh-bh)/3;
+ COLS.forEach((c,i)=>{doc.setFillColor(...navy);doc.rect(X+i*cw,top,cw,hh,'FD');txt(c[0],X+i*cw+7,top+14,{b:1,z:10.5,c:[255,255,255]});txt(c[1],X+i*cw+15+wid(c[0],10.5,1),top+14,{c:[255,255,255]})});
+ const L=S.slice(0,9).map(s=>lines(s.k,d)),lay=z=>L.map(l=>{doc.setFont('helvetica','normal');doc.setFontSize(z);return l.map(t=>doc.splitTextToSize(px(t),l.length>1?cw-24:cw-14))}),hgt=(a,z)=>a.reduce((n,l)=>n+l.length*z*1.22+2.5,0);
+ let f=fs*.75,A;for(;;f-=.25){A=lay(f);if(f<=6||A.every(a=>hgt(a,f)<=rh-27))break}
+ A.forEach((a,i)=>{const x=X+Math.floor(i/3)*cw,y=top+hh+(i%3)*rh;doc.rect(x,y,cw,rh);doc.setFillColor(220,228,238);doc.rect(x,y,cw,20,'FD');txt(`${i+1}. ${S[i].t}`,x+7,y+14,{b:1,z:10.5,c:navy});let yy=y+24+f;a.forEach(l=>{if(a.length>1)txt('•',x+7,yy,{z:f});l.forEach(t=>{txt(t,x+(a.length>1?17:7),yy,{z:f});yy+=f*1.22});yy+=2.5})});
+ bud(d,b).forEach((c,i)=>{const x=X+i*cw,y=bot-bh;doc.setFillColor(244,246,249);doc.rect(x,y,cw,bh,'FD');let q=10;while(wid(c[0],q,1)+wid(c[1],q)>cw-20&&q>5)q-=.25;txt(c[0],x+7,y+20,{b:1,z:q,c:navy});txt(c[1],x+12+wid(c[0],q,1),y+20,{z:q})});
+ return doc.output('blob')}
+async function pdf(){const over=refresh();if(over.length)return say('Too much text to fit on one page: '+over.join(', ')+'. Shorten it, then download again.',1);if(!window.jspdf)return say('The PDF tool hasn’t loaded. Check your internet connection and refresh the page.',1);
+ let b;try{b=makePDF()}catch(e){return say('The PDF couldn’t be made. Save a backup, refresh the page, and try again.',1)}await saveFile(b,'Marketing Plan - '+fname()+'.pdf')}
+$('pdf').onclick=$('pdf2').onclick=pdf;
+$('save').onclick=()=>saveFile(new Blob([JSON.stringify({tool:TOOL,data:mine},null,1)],{type:'application/json'}),'Marketing Plan Backup - '+fname()+'.json');
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(_){}e.target.value='';if(j?.tool!=TOOL)return say('That isn’t a backup from this builder.',1);if(await ask('Replace what’s on the page with the plan in this file?','Replace')){mine=clean(j.data);store();form();say('Your plan is back.')}};
+$('ex').onclick=()=>{ex=true;form();scrollTo(0,0)};$('back').onclick=()=>{ex=false;form();scrollTo(0,0)};
+$('clr').onclick=async()=>{if(await ask('Clear your whole plan? Save a backup first if you want to keep it.','Clear it')){mine=blank();store();form();scrollTo(0,0)}};
+$('form').addEventListener('input',e=>{const p=e.target.dataset.p;if(!p||ex)return;const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],mine)[l]=e.target.value;store();refresh()});
+$('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ex)return;let id;if(b.dataset.add){const s=S.find(s=>s.k==b.dataset.add),a=mine[s.k+'R'];a.push(row(s));id=`f-${s.k}R-${a.length-1}-${s.r[0][0]}`}else if(b.dataset.rm){const [k,n]=b.dataset.rm.split('.'),s=S.find(s=>s.k==k),a=mine[k+'R'];a.splice(+n,1);if(!a.length)a.push(row(s));id=`f-${k}R-${Math.max(0,n-1)}-${s.r[0][0]}`}else return;store();form();$(id)?.focus({preventScroll:!!b.dataset.rm})});
+const G=['Audience','Strategies','Activities'];
+$('nav').innerHTML='<a href="#s-biz">About your plan</a>'+S.map((s,i)=>(i<9&&i%3==0?`<b>${G[i/3]}</b>`:i==9?'<b>Money</b>':'')+`<a id="n-${s.k}" href="#s-${s.k}">${i+1}. ${esc(s.t)}</a>`).join('')+'<b>Result</b><a href="#plan">Your plan</a>';
+const hot=window.claude?.hot,start=h=>{if(h?.mine)mine=clean(h.mine);ex=!!h?.ex;form()};
+hot?.snapshot?.(()=>({mine,ex}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
