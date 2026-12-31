@@ -227,7 +227,7 @@ input[type=color]{width:46px;height:36px;padding:2px;cursor:pointer}
 .doc .ctag{font-style:italic;font-size:18px;color:#4A5667;margin:0 0 20px}
 .doc .csub{font-size:15px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ac,#C12637);margin:24px 0 30px}
 .doc .cmeta p{margin:3px 0;color:#4A5667}
-.doc .toc{padding:26px 0 6px}.doc .toc ol{list-style:none;padding:0;margin:0}.doc .toc li{padding:5px 0;border-bottom:1px dotted #CFD9E4}
+.doc .toc{padding:26px 0 6px}.doc .toc ol{list-style:none;padding:0;margin:0}.doc .toc li{padding:5px 0;border-bottom:1px dotted #CFD9E4;display:flex;justify-content:space-between;gap:16px}.doc .toc .pg{font-variant-numeric:tabular-nums}
 .doc h2{font-size:24px;color:var(--pc,#0E3F75);border-bottom:2px solid var(--pcb,#0E3F75);padding-bottom:4px;margin:34px 0 10px}
 .doc h3{font-size:16.5px;color:var(--pc,#0E3F75);margin:18px 0 5px}
 .doc p{margin:0 0 8px}.doc ul{margin:0 0 8px;padding-left:22px}
@@ -1638,7 +1638,7 @@ const DOC_CSS=`.doc{background:#fff;color:#1F2933;font:15px/1.5 var(--bf,'Source
 .doc .ctag{font-style:italic;font-size:18px;color:#4A5667;margin:0 0 20px}
 .doc .csub{font-size:15px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--ac,#C12637);margin:24px 0 30px}
 .doc .cmeta p{margin:3px 0;color:#4A5667}
-.doc .toc{padding:26px 0 6px}.doc .toc ol{list-style:none;padding:0;margin:0}.doc .toc li{padding:5px 0;border-bottom:1px dotted #CFD9E4}
+.doc .toc{padding:26px 0 6px}.doc .toc ol{list-style:none;padding:0;margin:0}.doc .toc li{padding:5px 0;border-bottom:1px dotted #CFD9E4;display:flex;justify-content:space-between;gap:16px}.doc .toc .pg{font-variant-numeric:tabular-nums}
 .doc h2{font-size:24px;color:var(--pc,#0E3F75);border-bottom:2px solid var(--pcb,#0E3F75);padding-bottom:4px;margin:34px 0 10px}
 .doc h3{font-size:16.5px;color:var(--pc,#0E3F75);margin:18px 0 5px}
 .doc p{margin:0 0 8px}.doc ul{margin:0 0 8px;padding-left:22px}
@@ -1677,9 +1677,26 @@ const DOC_CSS=`.doc{background:#fff;color:#1F2933;font:15px/1.5 var(--bf,'Source
 .doc .lp-cover img{max-width:110px;max-height:60px}
 .doc .lp-name{font-size:26px;font-weight:700;line-height:1.15;color:var(--pc,#0E3F75);margin:0}`;
 const DOC_PRINT=`@media print{html,body{background:#fff;padding:0}.tip{display:none}.doc{box-shadow:none;padding:0;max-width:none}.doc .ps,.doc .toc{break-before:page}.doc h3{break-after:avoid}.doc table{break-inside:auto}.doc tr{break-inside:avoid}.tw{overflow:visible}}
-@page{margin:0.75in}@media print{.doc .fin .tw{overflow:visible;border:0}.doc .fin h3.fin-h{break-before:page}.doc .fin h3.fin-h:first-of-type{break-before:auto}.doc .wsheet{position:relative;height:9.2in;break-before:page;break-after:page;break-inside:avoid;overflow:visible}.doc .wsheet .wsin{position:absolute;top:0;left:0;width:9.2in;transform-origin:0 0;transform:translateY(9.2in) rotate(-90deg)}.doc .wsheet h3.fin-h{break-before:auto!important;margin-top:0}.doc .wsheet table.stt{font-size:9.5px;width:100%}.doc .wsheet table.stt th,.doc .wsheet table.stt td{padding:2px 4px}.doc .wsheet table.stt tbody th{min-width:0;width:150px}.doc .wsheet table.stt td .cs{font-size:8.5px}}`;
-{const st=document.createElement('style');st.id='docprint';st.textContent='@media print{.rail,.bar,#pfWrap,.pfoot,.prevtools,.cta2,.navf,#view>h2,#view>.lede,#view>h3{display:none!important}.app{display:block!important}.main{padding:0!important;max-width:none!important;margin:0!important}.docwrap{border:0!important;max-height:none!important;overflow:visible!important;padding:0!important;background:#fff!important}.docwrap .doc{padding:0!important}html,body{background:#fff!important}}'+DOC_PRINT;document.head.appendChild(st);}
-function renderDoc(){const el=document.getElementById('docPrev');if(el){loadFonts(docPal());el.className='doc theme-'+docTheme();el.setAttribute('style',docVars());el.innerHTML=docBody();}}
+@page{size:letter;margin:0.75in;@bottom-center{content:counter(page);font:9.5pt 'Source Sans 3',Calibri,Arial,sans-serif;color:#4A5667}}@page:first{@bottom-center{content:none}}@media print{.doc .fin .tw{overflow:visible;border:0}.doc .fin h3.fin-h{break-before:page}.doc .fin h3.fin-h:first-of-type{break-before:auto}.doc .wsheet{position:relative;height:9.2in;break-before:page;break-after:page;break-inside:avoid;overflow:visible}.doc .wsheet .wsin{position:absolute;top:0;left:0;width:9.2in;transform-origin:0 0;transform:translateY(9.2in) rotate(-90deg)}.doc .wsheet h3.fin-h{break-before:auto!important;margin-top:0}.doc .wsheet table.stt{font-size:9.5px;width:100%}.doc .wsheet table.stt th,.doc .wsheet table.stt td{padding:2px 4px}.doc .wsheet table.stt tbody th{min-width:0;width:150px}.doc .wsheet table.stt td .cs{font-size:8.5px}}`;
+{const st=document.createElement('style');st.id='docprint';st.textContent='@media print{.rail,.bar,#pfWrap,.pfoot,.prevtools,.cta2,.navf,#view>h2,#view>.lede,#view>h3{display:none!important}.app{display:block!important}.main{padding:0!important;max-width:none!important;margin:0!important}.docwrap{border:0!important;max-height:none!important;overflow:visible!important;padding:0!important;background:#fff!important}.docwrap .doc{padding:0!important;box-shadow:none!important}html,body{background:#fff!important}}'+DOC_PRINT;document.head.appendChild(st);}
+/* Contents page numbers: lay the plan out in letter-size columns with the print styles on, then read which column each section starts in. */
+const PGW=672,PGH=912;
+function numberToc(el){const lis=el.querySelectorAll('.toc li');if(!lis.length)return;const flipped=[];let host=null;
+  const walk=rules=>{for(const q of rules){if(q.type!==4)continue;const m=q.media.mediaText;const w=/(max|min)-width:\s*([\d.]+)px/.exec(m);let v=null;
+    if(/\bprint\b/.test(m))v='all';else if(/\bscreen\b/.test(m))v='not all';else if(w)v=(w[1]==='max'?PGW<=+w[2]:PGW>=+w[2])?'all':'not all';
+    if(v){flipped.push([q,m]);q.media.mediaText=v;}if(v!=='not all')walk(q.cssRules);}};
+  try{for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules;}catch(e){continue;}walk(rs);}
+    host=document.createElement('div');host.setAttribute('aria-hidden','true');host.style.cssText=`position:absolute;left:0;top:0;visibility:hidden;width:${PGW}px;height:${PGH}px;columns:${PGW}px 1;column-gap:0;column-fill:auto;margin:0;padding:0`;
+    const d=document.createElement('div');d.className=el.className;d.setAttribute('style',(el.getAttribute('style')||'')+';box-shadow:none;padding:0;margin:0;max-width:none');d.innerHTML=el.innerHTML;
+    d.querySelectorAll('.toc .pg').forEach(x=>x.remove());d.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));host.appendChild(d);document.body.appendChild(host);
+    d.querySelectorAll('*').forEach(x=>{const c=getComputedStyle(x);const b=c.breakBefore==='page',a=c.breakAfter==='page';if(b)x.style.setProperty('break-before','column','important');if(a)x.style.setProperty('break-after','column','important');});
+    const x0=host.getBoundingClientRect().left;const pages=[...d.querySelectorAll('section.ps')].map(p=>{const h=p.querySelector('h2');return Math.floor((h.getBoundingClientRect().left-x0+2)/PGW)+1;});
+    lis.forEach((li,i)=>{let g=li.querySelector('.pg');if(!g){g=document.createElement('span');g.className='pg';li.appendChild(g);}g.textContent=pages[i]||'';});}
+  catch(e){}finally{if(host)host.remove();flipped.reverse().forEach(([q,m])=>{q.media.mediaText=m;});}}
+const fontsIn=()=>Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,2000))]);
+window.addEventListener('beforeprint',()=>{const el=document.getElementById('docPrev');if(el)numberToc(el);});
+function numberedBody(){const el=document.createElement('div');el.className='doc theme-'+docTheme();el.setAttribute('style',docVars());el.innerHTML=docBody();numberToc(el);return el.innerHTML;}
+function renderDoc(){const el=document.getElementById('docPrev');if(el){loadFonts(docPal());el.className='doc theme-'+docTheme();el.setAttribute('style',docVars());el.innerHTML=docBody();numberToc(el);fontsIn().then(()=>{if(el.isConnected)numberToc(el);});}}
 function docFile(word){const nm=blank(plan.basics.name)?'My Business':plan.basics.name;
   const pfcss=[...document.querySelectorAll('style:not(#hopper)')].map(s=>s.textContent).join('\n');
   const head=`<meta charset="UTF-8"><title>Business Plan – ${esc(nm)}</title>`;
@@ -1690,7 +1707,7 @@ svg,.tiles,.tabs,.swr,.orgleg{display:none}sup.fn{font-size:7pt;color:${W.ac}}.f
   return `<!DOCTYPE html><html lang="en"><head>${head}<meta name="viewport" content="width=device-width, initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="${fontURL(docPal())}" rel="stylesheet"><style>${pfcss}
 html,body{background:#E5E7EB}body{margin:0;padding:24px 12px}.doc{max-width:900px;margin:0 auto;padding:40px 56px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
 .tip{max-width:900px;margin:0 auto 14px;background:#fff;border-left:4px solid #0E3F75;padding:10px 14px;border-radius:4px;font:15px/1.5 'Source Sans 3',Arial,sans-serif}
-${DOC_PRINT}</style></head><body><p class="tip">To make a PDF: press <b>Ctrl+P</b> (<b>⌘+P</b> on a Mac) and choose <b>Save as PDF</b>. Turn on <b>Background graphics</b> so table headings print in color.</p><div class="doc theme-${docTheme()}" style="${docVars()}">${docBody()}</div></body></html>`;}
+${DOC_PRINT}</style></head><body><p class="tip">To make a PDF: press <b>Ctrl+P</b> (<b>⌘+P</b> on a Mac) and choose <b>Save as PDF</b>. Turn on <b>Background graphics</b> so table headings print in color.</p><div class="doc theme-${docTheme()}" style="${docVars()}">${numberedBody()}</div></body></html>`;}
 
 /* ---------- checklist ---------- */
 function renderDone(){const el=document.getElementById('cDone');if(!el)return;
@@ -1755,7 +1772,7 @@ document.addEventListener('click',async e=>{const lk=e.target.closest('.lk2');if
   if(b.dataset.go){show(b.dataset.go);return;}
   if(b.dataset.format){plan.settings=plan.settings||{theme:'brand',format:'traditional',exclude:[]};plan.settings.format=b.dataset.format;save();rerender();return;}
   if(b.dataset.theme){plan.settings=plan.settings||{theme:'brand',exclude:[]};plan.settings.theme=b.dataset.theme;save();view.querySelectorAll('.stycard').forEach(x=>{const on=x.dataset.theme===b.dataset.theme;x.classList.toggle('on',on);x.setAttribute('aria-checked',on);});renderDoc();return;}
-  if(b.id==='prPrint'){renderDoc();try{window.print();}catch(err){notify('Printing is not available here. Use Download plan file, then print from the file.',true);}return;}
+  if(b.id==='prPrint'){renderDoc();await fontsIn();try{window.print();}catch(err){notify('Printing is not available here. Use Download plan file, then print from the file.',true);}return;}
   if(!view.contains(b))return;
   if(b.dataset.add){const arr=getP(b.dataset.add);if(b.getAttribute('aria-disabled')==='true')return;arr.push({...BLANK[b.dataset.add]});save();rerender();const ins=view.querySelectorAll(`[data-p^="${b.dataset.add}.${arr.length-1}."]`);if(ins[0])ins[0].focus();}
   else if(b.dataset.rm){const arr=getP(b.dataset.rm);arr.splice(+b.dataset.i,1);if(!arr.length)arr.push({...BLANK[b.dataset.rm]});save();rerender();}
