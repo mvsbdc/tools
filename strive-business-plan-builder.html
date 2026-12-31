@@ -345,7 +345,7 @@
     @bottom-center{ content: counter(page); font-family: sans-serif; font-size: 9pt; color:#666; }
   }
   @page appendixPage{ size: letter; margin-top:0.75in; margin-bottom:0.85in; margin-left:0.75in; margin-right:0.75in;
-    @bottom-center{ content: none; }
+    @bottom-center{ content: counter(page); font-family: sans-serif; font-size: 9pt; color:#666; }
   }
 
   @media print{
@@ -354,6 +354,8 @@
     .doc{box-shadow:none;padding:0;max-width:100%;}
     body{background:#fff;}
     .app{display:block;}
+    .main, .main.wide{padding:0 !important;max-width:none !important;margin:0 !important;}
+    .doc-wide .fin-table thead th{white-space:normal;}
     .doc .doc-appendix-wrap{page-break-before:always;page:appendixPage;}
     .doc h2.doc-h2{page-break-after:avoid;}
     .doc table{page-break-inside:avoid;break-inside:avoid;}
@@ -1123,7 +1125,7 @@ function confPrintCss(){
   const t = cssStr(confText());
   const box = `font-family: Arial, sans-serif; font-size: 7pt; color: #555; text-align: center; vertical-align: top; padding-top: 6pt;`;
   return `@page{ margin-bottom:1.0in; @bottom-center{ content: ${t} "  \\2014  Page " counter(page); ${box} } }
-    @page appendixPage{ margin-bottom:1.0in; @bottom-center{ content: ${t}; ${box} } }
+    @page appendixPage{ margin-bottom:1.0in; @bottom-center{ content: ${t} "  \\2014  Page " counter(page); ${box} } }
     @page wide{ margin-bottom:0.75in; @bottom-center{ content: ${t} "  \\2014  Page " counter(page); ${box} } }`;
 }
 function confPanel(){
@@ -3031,36 +3033,35 @@ function viewPreview(){
 
 /* ============ RENDER ORCHESTRATION ============ */
 const PRINT_CONTENT_WIDTH_PX = 672; // 7in content width at 96dpi (8.5in letter - 0.75in side margins)
-const PRINT_PAGE_HEIGHT_PX = 902;   // 9.4in content height at 96dpi (11in letter - 0.75in top - 0.85in bottom margins)
-
+/* Contents page numbers: lay the plan out in page-size columns with the print styles on, then read which column each section starts in. */
 function updateTocPageEstimates(){
   const source = document.getElementById('docContent');
-  if(!source) return;
-  const toc = source.querySelector('#docToc');
-  if(!toc) return; // lean format has no TOC — nothing to estimate
-
-  const clone = source.cloneNode(true);
-  clone.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;'
-    + 'width:'+PRINT_CONTENT_WIDTH_PX+'px;max-width:'+PRINT_CONTENT_WIDTH_PX+'px;'
-    + 'padding:0;margin:0;box-shadow:none;';
-  document.body.appendChild(clone);
-
-  const headings = Array.from(clone.querySelectorAll('h2.doc-h2[data-section-key]'));
-  const cover = clone.querySelector('.doc-cover'), mark = clone.querySelector('.page-break-mark');
-  const base = mark ? mark.offsetTop + mark.offsetHeight : 0;
-  const pageForOffset = top => Math.floor((top - base) / PRINT_PAGE_HEIGHT_PX) + (cover ? 2 : 1);
-
-  headings.forEach(h=>{
-    const key = h.getAttribute('data-section-key');
-    const tocLi = toc.querySelector('li[data-section-key="'+key+'"]');
-    if(!tocLi) return;
-    const span = tocLi.querySelector('.toc-page');
-    if(!span) return;
-    span.textContent = key === 'appendix' ? '' : String(pageForOffset(h.offsetTop));
-  });
-
-  document.body.removeChild(clone);
+  const toc = source && source.querySelector('#docToc');
+  if(!toc) return; // lean format has no contents page
+  const W = PRINT_CONTENT_WIDTH_PX, H = (confEvery() ? 9.25 : 9.4) * 96; // 11in letter minus the @page margins
+  const flipped = []; let host = null;
+  const walk = rules => { for(const q of rules){ if(q.type !== 4) continue; const m = q.media.mediaText; const w = /(max|min)-width:\s*([\d.]+)px/.exec(m); let v = null;
+    if(/\bprint\b/.test(m)) v = 'all'; else if(/\bscreen\b/.test(m)) v = 'not all'; else if(w) v = (w[1] === 'max' ? W <= +w[2] : W >= +w[2]) ? 'all' : 'not all';
+    if(v){ flipped.push([q, m]); q.media.mediaText = v; } if(v !== 'not all') walk(q.cssRules); } };
+  try{
+    for(const sh of document.styleSheets){ let rs; try{ rs = sh.cssRules; }catch(e){ continue; } walk(rs); }
+    host = document.createElement('div'); host.setAttribute('aria-hidden','true');
+    host.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;width:${W}px;height:${H}px;columns:${W}px 1;column-gap:0;column-fill:auto;margin:0;padding:0;text-rendering:geometricPrecision`;
+    const clone = source.cloneNode(true);
+    ['padding','margin'].forEach(k=>clone.style.setProperty(k,'0','important')); clone.style.setProperty('max-width','none','important');
+    clone.removeAttribute('id'); clone.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+    host.appendChild(clone); document.getElementById('main').appendChild(host);
+    clone.querySelectorAll('*').forEach(x=>{ const c = getComputedStyle(x), b = c.breakBefore === 'page', a = c.breakAfter === 'page';
+      if(b) x.style.setProperty('break-before','column','important'); if(a) x.style.setProperty('break-after','column','important'); });
+    const x0 = host.getBoundingClientRect().left;
+    const put = (key, n) => { const el = toc.querySelector('li[data-section-key="'+key+'"] .toc-page'); if(el) el.textContent = String(n); };
+    clone.querySelectorAll('h2.doc-h2[data-section-key]').forEach(h=>put(h.getAttribute('data-section-key'), Math.floor((h.getBoundingClientRect().left - x0 + 2) / W) + 1));
+    put('statements', Math.max(1, Math.round(host.scrollWidth / W)) + 1); // landscape statements start on the next page
+  }catch(e){}finally{
+    if(host) host.remove(); flipped.reverse().forEach(([q, m])=>{ q.media.mediaText = m; });
+  }
 }
+window.addEventListener('beforeprint', updateTocPageEstimates);
 
 function renderMain(){
   const main = document.getElementById('main');
@@ -3075,7 +3076,7 @@ function renderMain(){
   }
   main.innerHTML = bodyHtml;
   main.classList.toggle('wide', currentSection === 'proj' || currentSection === 'preview');
-  if(currentSection === 'preview'){ hydrateResumeImages(); hydrateLogo(); updateTocPageEstimates(); }
+  if(currentSection === 'preview'){ updateTocPageEstimates(); Promise.all([hydrateResumeImages(), hydrateLogo()]).then(()=>setTimeout(updateTocPageEstimates, 150)); }
   if(currentSection === 'business'){ hydrateLogo(); }
   if(currentSection === 's4' || currentSection === 's6'){ refreshFin(); }
 }
