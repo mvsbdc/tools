@@ -349,7 +349,7 @@
   }
 
   @media print{
-    .rail, .topbar, .nav-footer, .style-picker, .cta, .skip{display:none !important;}
+    .rail, .topbar, .nav-footer, .style-picker, .cta, .skip, .print-tip{display:none !important;}
     .preview-wrap{background:#fff;padding:0;}
     .doc{box-shadow:none;padding:0;max-width:100%;}
     body{background:#fff;}
@@ -3022,8 +3022,9 @@ function viewPreview(){
     <h2 class="section-title" style="margin:0;">Preview &amp; Print</h2>
     <div><button class="btn btn-outline" onclick="goTo('exec')">← Back to Editing</button>
     <button class="btn btn-outline" onclick="exportAsWordDoc()">Download as Word Doc</button>
-    <button class="btn btn-gold" onclick="window.print()">Print / Save as PDF</button></div>
+    <button class="btn btn-gold" onclick="document.title=planTitle();window.print()">Print / Save as PDF</button></div>
   </div>
+  <p class="print-tip" style="font-size:13.5px;margin:0 0 14px">When you print, to remove the date and web address the browser adds to each page, open <b>More settings</b> and uncheck <b>Headers and footers</b>.</p>
   ${stylePicker()}
   ${confPanel()}
   <style id="confStyle">${confPrintCss()}</style>
@@ -3062,6 +3063,12 @@ function updateTocPageEstimates(){
   }
 }
 window.addEventListener('beforeprint', updateTocPageEstimates);
+/* while printing, the page title is the plan's name, so browsers don't print the tool's name on the plan */
+const TOOL_TITLE=document.title;let titleT=0;
+function planTitle(){const n=String(data.business.name||'').trim();return n?'Business Plan – '+n:'Business Plan';}
+window.addEventListener('beforeprint',()=>{if(currentSection === 'preview'){clearTimeout(titleT);document.title=planTitle();}});
+window.addEventListener('afterprint',()=>{clearTimeout(titleT);titleT=setTimeout(()=>{document.title=TOOL_TITLE;},1500);});
+
 
 function renderMain(){
   const main = document.getElementById('main');

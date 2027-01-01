@@ -1488,7 +1488,7 @@ return `<h2 id="wtop"><small>FINISH</small>Preview &amp; print your plan</h2>
 <p class="lede">Here is your plan as it will print, with a cover page, table of contents and every section you filled in. Pick a style, choose what to include, then print it, save it as a PDF, or download it for Word or Google Docs.</p>
 <div class="prevtools">
 <div class="optrow"><button type="button" class="btn pri" id="prPrint">Print or save as PDF</button><button type="button" class="btn" id="dlWord">Download for Word</button><button type="button" class="btn" id="dlPlan">Download plan file</button><button type="button" class="btn" data-go="w8">← Back to editing</button></div>
-<p class="hint">In the print window, choose <b>Save as PDF</b> as the printer to make a PDF, and turn on <b>Background graphics</b> so colors print. Wide monthly statements print sideways on their own pages. If printing does not open here, use <b>Download plan file</b>, open the file, and print from there.</p>
+<p class="hint">In the print window, choose <b>Save as PDF</b> as the printer to make a PDF, and turn on <b>Background graphics</b> so colors print. To remove the date and web address the browser adds to each page, open <b>More settings</b> and uncheck <b>Headers and footers</b>. Wide monthly statements print sideways on their own pages. If printing does not open here, use <b>Download plan file</b>, open the file, and print from there.</p>
 ${sub('Format')}
 <div class="styles fmts" role="radiogroup" aria-label="Plan format">${Object.entries(FORMATS).map(([k,x])=>`<button type="button" class="stycard${docFormat()===k?' on':''}" role="radio" aria-checked="${docFormat()===k}" data-format="${k}"><span class="sty-t">${esc(x.label)}</span><span class="sty-d">${esc(x.desc)}</span></button>`).join('')}</div>
 ${sub('Style')}
@@ -1681,6 +1681,11 @@ function numberToc(el){const lis=el.querySelectorAll('.toc li');if(!lis.length)r
     lis.forEach((li,i)=>{let g=li.querySelector('.pg');if(!g){g=document.createElement('span');g.className='pg';li.appendChild(g);}g.textContent=pages[i]||'';});}
   catch(e){}finally{if(host)host.remove();flipped.reverse().forEach(([q,m])=>{q.media.mediaText=m;});}}
 const fontsIn=()=>Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,2000))]);
+/* while printing, the page title is the plan's name, so browsers don't print the tool's name on the plan */
+const TOOL_TITLE=document.title;let titleT=0;
+function planTitle(){const n=String(plan.basics.name||'').trim();return n?'Business Plan – '+n:'Business Plan';}
+window.addEventListener('beforeprint',()=>{if(document.getElementById('docPrev')){clearTimeout(titleT);document.title=planTitle();}});
+window.addEventListener('afterprint',()=>{clearTimeout(titleT);titleT=setTimeout(()=>{document.title=TOOL_TITLE;},1500);});
 window.addEventListener('beforeprint',()=>{const el=document.getElementById('docPrev');if(el)numberToc(el);});
 function numberedBody(){const el=document.createElement('div');el.className='doc theme-'+docTheme();el.setAttribute('style',docVars());el.innerHTML=docBody();numberToc(el);return el.innerHTML;}
 function renderDoc(){const el=document.getElementById('docPrev');if(el){loadFonts(docPal());el.className='doc theme-'+docTheme();el.setAttribute('style',docVars());el.innerHTML=docBody();numberToc(el);fontsIn().then(()=>{if(el.isConnected)numberToc(el);});}}
@@ -1694,7 +1699,7 @@ svg,.tiles,.tabs,.swr,.orgleg{display:none}sup.fn{font-size:7pt;color:${W.ac}}.f
   return `<!DOCTYPE html><html lang="en"><head>${head}<meta name="viewport" content="width=device-width, initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet"><link href="${fontURL(docPal())}" rel="stylesheet"><style>${pfcss}
 html,body{background:#E5E7EB}body{margin:0;padding:24px 12px}.doc{max-width:900px;margin:0 auto;padding:40px 56px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
 .tip{max-width:900px;margin:0 auto 14px;background:#fff;border-left:4px solid #0E3F75;padding:10px 14px;border-radius:4px;font:15px/1.5 'Source Sans 3',Arial,sans-serif}
-${DOC_PRINT}</style></head><body><p class="tip">To make a PDF: press <b>Ctrl+P</b> (<b>⌘+P</b> on a Mac) and choose <b>Save as PDF</b>. Turn on <b>Background graphics</b> so table headings print in color.</p><div class="doc theme-${docTheme()}" style="${docVars()}">${numberedBody()}</div></body></html>`;}
+${DOC_PRINT}</style></head><body><p class="tip">To make a PDF: press <b>Ctrl+P</b> (<b>⌘+P</b> on a Mac) and choose <b>Save as PDF</b>. Turn on <b>Background graphics</b> so table headings print in color. To remove the date and web address the browser adds to each page, open <b>More settings</b> and uncheck <b>Headers and footers</b>.</p><div class="doc theme-${docTheme()}" style="${docVars()}">${numberedBody()}</div></body></html>`;}
 
 /* ---------- checklist ---------- */
 function renderDone(){const el=document.getElementById('cDone');if(!el)return;
@@ -1759,7 +1764,7 @@ document.addEventListener('click',async e=>{const lk=e.target.closest('.lk2');if
   if(b.dataset.go){show(b.dataset.go);return;}
   if(b.dataset.format){plan.settings=plan.settings||{theme:'brand',format:'traditional',exclude:[]};plan.settings.format=b.dataset.format;save();rerender();return;}
   if(b.dataset.theme){plan.settings=plan.settings||{theme:'brand',exclude:[]};plan.settings.theme=b.dataset.theme;save();view.querySelectorAll('.stycard').forEach(x=>{const on=x.dataset.theme===b.dataset.theme;x.classList.toggle('on',on);x.setAttribute('aria-checked',on);});renderDoc();return;}
-  if(b.id==='prPrint'){renderDoc();await fontsIn();try{window.print();}catch(err){notify('Printing is not available here. Use Download plan file, then print from the file.',true);}return;}
+  if(b.id==='prPrint'){renderDoc();await fontsIn();clearTimeout(titleT);document.title=planTitle();try{window.print();}catch(err){notify('Printing is not available here. Use Download plan file, then print from the file.',true);}return;}
   if(!view.contains(b))return;
   if(b.dataset.add){const arr=getP(b.dataset.add);if(b.getAttribute('aria-disabled')==='true')return;arr.push({...BLANK[b.dataset.add]});save();rerender();const ins=view.querySelectorAll(`[data-p^="${b.dataset.add}.${arr.length-1}."]`);if(ins[0])ins[0].focus();}
   else if(b.dataset.rm){const arr=getP(b.dataset.rm);arr.splice(+b.dataset.i,1);if(!arr.length)arr.push({...BLANK[b.dataset.rm]});save();rerender();}
@@ -1845,7 +1850,7 @@ async function buildDocx(){const D=await loadDocx();const b=docPal();const MIN=d
   const M={top:1080,bottom:1080,left:1080,right:1080};const secs=[];let cur=[];
   const pushP=()=>{if(cur.length)secs.push({properties:{page:{size:{width:12240,height:15840},margin:M}},children:cur});cur=[];};
   flat.forEach(x=>{if(x&&x.__ls){pushP();const kids=x.__ls.filter(k=>!(k&&k.__ls));secs.push({properties:{page:{size:{width:12240,height:15840,orientation:D.PageOrientation.LANDSCAPE},margin:{top:720,bottom:720,left:720,right:720}}},children:kids.length?kids:[new D.Paragraph('')]});}else cur.push(x);});pushP();
-  const doc=new D.Document({creator:'MVSBDC Business Plan Builder',title:'Business Plan – '+(plan.basics.name||''),
+  const doc=new D.Document({creator:plan.basics.name||'',title:'Business Plan – '+(plan.basics.name||''),
     styles:{default:{document:{run:{font:b.body,size:22,color:'1F2933'},paragraph:{spacing:{line:264,lineRule:D.LineRuleType.AUTO}}}},
       paragraphStyles:[{id:'Heading1',name:'Heading 1',basedOn:'Normal',next:'Normal',quickFormat:true,run:{font:b.head,size:34,bold:true,color:TC},paragraph:{spacing:{before:120,after:160},border:{bottom:{style:D.BorderStyle.SINGLE,size:12,color:PC,space:4}}}},
         {id:'Heading2',name:'Heading 2',basedOn:'Normal',next:'Normal',quickFormat:true,run:{font:b.head,size:26,bold:true,color:TC},paragraph:{spacing:{before:240,after:80},keepNext:true}}]},
